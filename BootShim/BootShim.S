@@ -23,6 +23,16 @@ _StackSize:
 #endif
 
 _Start:
+#if ZORN_PRE_DXE_WATCHDOG
+  // x1 locates this image's FD before relocation. Its FAT follows it.
+  mov   x19, x0
+  ldr   x9, =FD_SIZE
+  add   x9, x1, x9
+  bl    _ZornPreDxeWatchdog
+  cbnz  w0, _ZornPreDxeReset
+  mov   x0, x19
+  adr   x1, _Payload
+#endif
   mov   x4, x1
   ldr   x5, =FD_BASE
   cmp   x4, x5
@@ -75,6 +85,22 @@ _CleanLoop:
 
 _Dead:
   b     _Dead
+
+#if ZORN_PRE_DXE_WATCHDOG
+_ZornPreDxeReset:
+  // The one-shot runner has already read back the recovery BCB.
+  mov   w0, #9
+  movk  w0, #0x8400, lsl #16
+  mov   x1, xzr
+  mov   x2, xzr
+  mov   x3, xzr
+  smc   #0
+  b     _Dead
+  .macro ZornWatchdogSmc
+  smc   #0
+  .endm
+#include "ZornPreDxeWatchdog.inc"
+#endif
 
 .text
 .ltorg

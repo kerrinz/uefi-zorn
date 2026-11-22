@@ -6,6 +6,8 @@ Mu-Silicium board package for the Redmi K80 (`zorn`, SM8650-AB, 12 GB + 256 GB).
 
 This repository owns the firmware board package, BootShim, menu template and image packers. Use an existing Mu-Silicium checkout with its Common, Silicon, ACPI and EDK II inputs. [UniXNU-zorn](https://github.com/kerrinz/UniXNU-zorn) owns the kernel, device drivers, exact iOS 26 build evidence and [porting record](https://github.com/kerrinz/UniXNU-zorn/blob/main/porting.toml).
 
+The v572 attended display trial used the pre-DXE watchdog BootShim and the retained K80 FD. The healthy-session timeout change lives in the device kernel. [Firmware handoff and package identity](docs/build-and-handoff.md)
+
 ## Build and handoff
 
 Use the staged Mu-Silicium build command and pinned inputs in the [firmware build and handoff guide](docs/build-and-handoff.md). The guide documents the BootShim mailbox and the read-only Block I/O published by `ZornBootMemoryDxe`. iOS 26 device trials bind the exact FD, loader, ADT, menu and root.

@@ -26,3 +26,10 @@ K80 封装把 FAT 追加在 FD 后，再一起压入 Android boot 镜像的 kern
 固件记录保持 GOP、PSCI 和触控供电交接来源。使用有界回收时，提前 watchdog 由候选 FAT 中 `0x180` 的 `ZORNGHWD` marker 显式选择。设备 runner 只操作 `92988a43`／`zorn`／slot A，先核验 Recovery、保护区和 BCB 整页再执行。 [当前存储与回收边界](storage-unixnu64.md)
 
 iPadOS 17 GPU 适配已退役。 [历史 OS 适配记录](https://github.com/kerrinz/UniXNU-zorn/blob/main/docs/archived-os.md)
+
+
+## iOS 26 v572 实机交接
+
+本次沿用已核验的 3 MiB FD（SHA-256 `1bf94507996700b508474956f5d7f96fa7df764201951b0ce8e5ce8b592a11ab`），以 `--pre-dxe-watchdog` 封装 BootShim（SHA-256 `8680fa495665f32e8902aabdcf0f01ff50e11666830f756455170976b834da14`）。最终单次 RAM 启动镜像 SHA-256 为 `8384c4d9a3cbf41927e5152c205eb5aa9a2be809e187059bdd7bb5d502a452d3`。当前 DXE 邮箱范围检查另有离线候选 FD，二者的构建证据分别归档。[BootShim 看门狗](evidence/k80-pre-dxe-watchdog-offline-2026-11-22.json) · [邮箱范围检查](evidence/k80-ios26-mailbox-window-2026-11-22.json)
+
+v572 的人工结束由 UniXNU-zorn 内核实现。启动器在 Recovery 中预置并读回 BCB，BootShim 启用早期看门狗。操作后设备回到 TWRP，七处保护窗口与启动前一致。双仓库并排检出时可直接查看设备仓库中的 `docs/evidence/k80-gpu-v572-guarded-package-2026-11-22.json` 和 `docs/evidence/k80-gpu-v572-manual-end-device-2026-11-22.json`。

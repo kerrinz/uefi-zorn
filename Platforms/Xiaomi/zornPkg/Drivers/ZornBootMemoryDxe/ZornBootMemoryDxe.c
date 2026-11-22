@@ -806,7 +806,11 @@ PublishMailbox (
     return EFI_NOT_FOUND;
   }
 
-  if ((Size == 0) || (Size > SIZE_64MB) || ((Size % RAM_BLOCK_SIZE) != 0) || (Address < 0x80000000ULL)) {
+  // BootShim places the embedded volume inside ABL's reserved kernel window.
+  // Check the entire extent before dereferencing it, including for large FATs.
+  if ((Address < 0xA8000000ULL) || (Address >= 0xB8000000ULL) ||
+      (Size == 0) || ((Size % RAM_BLOCK_SIZE) != 0) ||
+      (Size > 0xB8000000ULL - Address)) {
     DEBUG ((DEBUG_ERROR, "ZORNMEM: mailbox address 0x%lx size 0x%lx rejected\n", Address, Size));
     return EFI_NOT_FOUND;
   }

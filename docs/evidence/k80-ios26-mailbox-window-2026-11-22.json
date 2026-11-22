@@ -1,0 +1,44 @@
+{
+  "candidate_only": true,
+  "source": {
+    "path": "/Volumes/macData/projects/ios-zorn/uefi-zorn/Platforms/Xiaomi/zornPkg/Drivers/ZornBootMemoryDxe/ZornBootMemoryDxe.c",
+    "sha256": "5110a1130ef78ab2fafb25a72d33ab7d934c08728607dda6ce8f525f63e8cff9"
+  },
+  "host_fixture": {
+    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/mailbox-qyjq5_5w/check.c",
+    "sha256": "d5f0b167e10c8665af3d2cfaffedd97a2c122afa1d1d58797e9553b49765e52c"
+  },
+  "checked_cases": 12,
+  "host_result": "passed ASan and UBSan",
+  "aarch64_module": {
+    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/mailbox-qyjq5_5w/ZornBootMemoryDxe.efi",
+    "sha256": "16b759cc4b7a9cb8d2ccbcf2183ef84b71e55cf7645757e852a096e4cc219241"
+  },
+  "verified_payload_bytes": 201326592,
+  "scope": "Mailbox extent validation in the current board source. No FD replacement. The last visible SCM message precedes the documented watchdog path; execution of this loader branch during v555 is unknown.",
+  "firmware_control": {
+    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/mailbox-fd556-gb0j2ehp/control-3wdzxcye/FV/FVMAIN_COMPACT.Fv",
+    "sha256": "1bf94507996700b508474956f5d7f96fa7df764201951b0ce8e5ce8b592a11ab"
+  },
+  "mailbox_fd": {
+    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/mailbox-fd556-gb0j2ehp/mailbox-ptoz13da/FV/FVMAIN_COMPACT.Fv",
+    "sha256": "d1da6a4d73986eb8b8317b1416e8ab5201acc9f31d7ddb6e53782984b31e381e"
+  },
+  "changed_ffs": [
+    "Ffs/8E2A6C41-5F17-4B90-A3D8-1C74E0B59A26ZornBootMemoryDxe/8E2A6C41-5F17-4B90-A3D8-1C74E0B59A26.ffs",
+    "Ffs/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792FVMAIN_COMPACT/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792.ffs"
+  ],
+  "compared_ffs": 104,
+  "firmware_recipe": {
+    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/mailbox-fd556-gb0j2ehp/build-command.json",
+    "sha256": "3c5b0a4f15b09870cc18053f7c2b280091de422ac2cf793464c913bb96c44640"
+  },
+  "fv_recipe": {
+    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/mailbox-fd556-gb0j2ehp/mailbox-ptoz13da/FV/replay-commands.json",
+    "sha256": "73b321be550d2d533ea9f6fa31362c60259ea7c01eeb5fc920982bd7a8387cbd"
+  },
+  "archived_source": {
+    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/ios26-feasibility-20261107/build/ios-26.6.2-23G90/k80-platform-fd26/actual-inputs/1795-ZornBootMemoryDxe.c",
+    "sha256": "cd4798ced90fe05b5930622c27ea1462dbeeb399549041e0f0517b80e59e2bbb"
+  }
+}

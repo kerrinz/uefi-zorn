@@ -46,13 +46,14 @@ def os_patch(year, month):
     return ((year - 2000) << 4) | month
 
 
-def compile_shim(scratch, payload_size):
+def compile_shim(scratch, payload_size, pre_dxe_watchdog=False):
     clang, objcopy, nm = llvm("clang"), llvm("llvm-objcopy"), llvm("llvm-nm")
     obj = scratch / "shim.o"
     subprocess.run(
         [clang, "--target=aarch64-none-elf", "-c",
          f"-DFD_BASE={FD_BASE}", f"-DFD_SIZE={FD_SIZE}",
          f"-DPAYLOAD_SIZE={payload_size}",
+         f"-DZORN_PRE_DXE_WATCHDOG={int(pre_dxe_watchdog)}",
          "-DREQUIRES_KERNEL_HEADER=1",
          ROOT / "BootShim/BootShim.S", "-o", obj],
         check=True)
@@ -89,6 +90,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fd", type=Path, required=True)
     parser.add_argument("--ramdisk", type=Path, help="FAT payload volume; omit for an empty ramdisk")
+    parser.add_argument("--pre-dxe-watchdog", action="store_true",
+                        help="arm the mode-1 Recovery watchdog in BootShim for a marked ZORNESP FAT32 volume")
     parser.add_argument("-o", "--output", type=Path, required=True)
     args = parser.parse_args()
     firmware = args.fd.read_bytes()
@@ -99,13 +102,22 @@ def main():
         ramdisk = args.ramdisk.read_bytes()
         if len(ramdisk) == 0 or len(ramdisk) % 512:
             sys.exit("ramdisk must be a non-empty multiple of 512 bytes")
+    if args.pre_dxe_watchdog:
+        marker = b"ZORNGHWD" + struct.pack("<II", 1, 0xfffffffe)
+        if (ramdisk[0x47:0x52] != b"ZORNESP    " or ramdisk[0x180:0x190] != marker
+                or struct.unpack_from("<H", ramdisk, 0x0b)[0] != 512):
+            sys.exit("pre-DXE watchdog requires a mode-1 ZORNESP boot sector")
+        backup = struct.unpack_from("<H", ramdisk, 0x32)[0]
+        reserved = struct.unpack_from("<H", ramdisk, 0x0e)[0]
+        if not 0 < backup < reserved or ramdisk[backup*512+0x180:backup*512+0x190] != marker:
+            sys.exit("pre-DXE watchdog requires the matching backup boot-sector marker")
     scratch = args.output.parent / "shim-scratch"
     scratch.mkdir(parents=True, exist_ok=True)
     # The FAT volume is appended to the FD inside the gzip. ABL decompresses
     # that as the kernel image. BootShim records its runtime address at
     # 0xA7601000. The Android ramdisk field stays empty: this ABL did not
     # leave an uncompressed v4 ramdisk in cacheable DRAM.
-    shim = compile_shim(scratch, len(ramdisk))
+    shim = compile_shim(scratch, len(ramdisk), args.pre_dxe_watchdog)
     payload_end = KERNEL_LOAD + len(shim) + FD_SIZE + len(ramdisk)
     if payload_end > KERNEL_END:
         sys.exit(

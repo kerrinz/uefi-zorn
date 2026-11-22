@@ -6,6 +6,8 @@
 
 本仓库维护板级固件、BootShim、启动菜单和镜像封装。构建使用已有的 Mu-Silicium 检出及其 Common、Silicon、ACPI、EDK II 输入。[UniXNU-zorn](https://github.com/kerrinz/UniXNU-zorn) 维护内核、设备驱动、精确构建证据和[整机适配记录](https://github.com/kerrinz/UniXNU-zorn/blob/main/porting.toml)。
 
+v572 人工结束验收使用带 pre-DXE 看门狗的 BootShim 和已核验的 K80 FD。健康运行时取消定时重启的实现在设备内核。[固件交接与镜像标识](docs/build-and-handoff.md)
+
 ## 构建与交接
 
 按[固件构建与交接指南](docs/build-and-handoff.md)在独立 Mu-Silicium 工作区准备固定输入并构建。指南记录 BootShim 邮箱和 `ZornBootMemoryDxe` 发布的只读 Block I/O。iOS 26 实机试验绑定对应候选的 FD、加载器、ADT、菜单和根镜像。
