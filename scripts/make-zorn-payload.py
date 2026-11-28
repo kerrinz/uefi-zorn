@@ -30,7 +30,8 @@ def development_wifi_identity():
 
 
 def trustcache_adt(data, omit_ramdisk=False, with_trust_cache=True, packed_data=False,
-                   owned_memory=None, cpu_fixups=None, wifi_identity=None, smp_preflight=0,smp_continue=False):
+                   owned_memory=None, cpu_fixups=None, wifi_identity=None, smp_preflight=0,smp_continue=False,
+                   persistent_data=False):
     """Match loader placeholders to supplied files without changing the input."""
     def parse(at, depth=0):
         if depth > 32 or at + 8 > len(data):
@@ -125,9 +126,10 @@ def trustcache_adt(data, omit_ramdisk=False, with_trust_cache=True, packed_data=
         if packed_data:
             raw = b"PackedRAMDisk".ljust(32, b"\0") + struct.pack("<I", 16) + bytes(16)
             memory[0].append((b"PackedRAMDisk", bytes(16), raw))
-            value = struct.pack("<I", 1)
-            raw = b"ephemeral-storage".ljust(32, b"\0") + struct.pack("<I", 4) + value
-            chosen[0].append((b"ephemeral-storage", value, raw))
+            if not persistent_data:
+                value = struct.pack("<I", 1)
+                raw = b"ephemeral-storage".ljust(32, b"\0") + struct.pack("<I", 4) + value
+                chosen[0].append((b"ephemeral-storage", value, raw))
     if wifi_identity is not None:
         if len(wifi_identity) != 6 or wifi_identity[0] & 3 != 2:
             raise ValueError("development Wi-Fi identity must be six-byte locally administered unicast")

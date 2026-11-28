@@ -33,3 +33,7 @@ iPadOS 17 GPU 适配已退役。 [历史 OS 适配记录](https://github.com/ker
 本次沿用已核验的 3 MiB FD（SHA-256 `1bf94507996700b508474956f5d7f96fa7df764201951b0ce8e5ce8b592a11ab`），以 `--pre-dxe-watchdog` 封装 BootShim（SHA-256 `8680fa495665f32e8902aabdcf0f01ff50e11666830f756455170976b834da14`）。最终单次 RAM 启动镜像 SHA-256 为 `8384c4d9a3cbf41927e5152c205eb5aa9a2be809e187059bdd7bb5d502a452d3`。当前 DXE 邮箱范围检查另有离线候选 FD，二者的构建证据分别归档。[BootShim 看门狗](evidence/k80-pre-dxe-watchdog-offline-2026-11-22.json) · [邮箱范围检查](evidence/k80-ios26-mailbox-window-2026-11-22.json)
 
 v572 的人工结束由 UniXNU-zorn 内核实现。启动器在 Recovery 中预置并读回 BCB，BootShim 启用早期看门狗。操作后设备回到 TWRP，七处保护窗口与启动前一致。双仓库并排检出时可直接查看设备仓库中的 `docs/evidence/k80-gpu-v572-guarded-package-2026-11-22.json` 和 `docs/evidence/k80-gpu-v572-manual-end-device-2026-11-22.json`。
+
+## 持久化 Data ADT 选项
+
+`scripts/make-zorn-payload.py` 的 `trustcache_adt()` 新增 `persistent_data=False` 开关：启用 `persistent_data=True` 时，仍保留 `PackedRAMDisk` 占位节点，但省略 `/chosen/ephemeral-storage` 属性，供设备仓库的 iOS 26 持久化 Data 候选挂载可写持久卷使用。
