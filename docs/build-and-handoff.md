@@ -37,3 +37,7 @@ v572 的人工结束由 UniXNU-zorn 内核实现。启动器在 Recovery 中预�
 ## 持久化 Data ADT 选项
 
 `scripts/make-zorn-payload.py` 的 `trustcache_adt()` 新增 `persistent_data=False` 开关：启用 `persistent_data=True` 时，仍保留 `PackedRAMDisk` 占位节点，但省略 `/chosen/ephemeral-storage` 属性，供设备仓库的 iOS 26 持久化 Data 候选挂载可写持久卷使用。
+
+## WCN7850 WLAN ADT 选项
+
+`scripts/make-zorn-payload.py` 的 `trustcache_adt()` 新增 `with_wlan=False` 开关：启用 `with_wlan=True` 时，若 ADT 尚未包含 `/chosen/mac-address-wifi0` 则写入默认本地管理 MAC，并在 `/arm-io` 下补齐 `wlan`（`compatible = "qcom,wcn7850"`、`device_type = "wlan"`、`status = "okay"`、`local-mac-address`）节点，供设备仓库的 iOS 26 WCN7850 Wi-Fi 驱动发现与注册使用。

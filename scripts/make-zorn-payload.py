@@ -31,7 +31,7 @@ def development_wifi_identity():
 
 def trustcache_adt(data, omit_ramdisk=False, with_trust_cache=True, packed_data=False,
                    owned_memory=None, cpu_fixups=None, wifi_identity=None, smp_preflight=0,smp_continue=False,
-                   persistent_data=False):
+                   persistent_data=False, with_wlan=False):
     """Match loader placeholders to supplied files without changing the input."""
     def parse(at, depth=0):
         if depth > 32 or at + 8 > len(data):
@@ -134,6 +134,23 @@ def trustcache_adt(data, omit_ramdisk=False, with_trust_cache=True, packed_data=
         if len(wifi_identity) != 6 or wifi_identity[0] & 3 != 2:
             raise ValueError("development Wi-Fi identity must be six-byte locally administered unicast")
         install(b"mac-address-wifi0", wifi_identity)
+    if with_wlan:
+        existing_mac = [p[1] for p in chosen[0] if p[0] == b"mac-address-wifi0" and len(p[1]) == 6]
+        mac = existing_mac[0] if existing_mac else bytes([0x02, 0x80, 0x78, 0x50, 0x11, 0x07])
+        if not existing_mac:
+            install(b"mac-address-wifi0", mac)
+        arm_io = child(root, b"arm-io")
+        if not any(any(p[0] == b"name" and p[1].rstrip(b"\0") == b"wlan" for p in c[0]) for c in arm_io[1]):
+            def wprop(name, value):
+                raw = name.ljust(32, b"\0") + struct.pack("<I", len(value)) + value + bytes((-len(value)) & 3)
+                return (name, value, raw)
+            arm_io[1].append([[
+                wprop(b"name", b"wlan\0"),
+                wprop(b"compatible", b"qcom,wcn7850\0"),
+                wprop(b"device_type", b"wlan\0"),
+                wprop(b"status", b"okay\0"),
+                wprop(b"local-mac-address", mac),
+            ], []])
     found = [p for p in memory[0] if p[0] == b"TrustCache"]
     if not with_trust_cache:
         if found:
