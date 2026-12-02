@@ -41,3 +41,5 @@ v572 的人工结束由 UniXNU-zorn 内核实现。启动器在 Recovery 中预�
 ## WCN7850 WLAN ADT 选项
 
 `scripts/make-zorn-payload.py` 的 `trustcache_adt()` 新增 `with_wlan=False` 开关：启用 `with_wlan=True` 时，若 ADT 尚未包含 `/chosen/mac-address-wifi0` 则写入默认本地管理 MAC，并在 `/arm-io` 下补齐 `wlan`（`compatible = "qcom,wcn7850"`、`device_type = "wlan"`、`status = "okay"`、`local-mac-address`）节点，供设备仓库的 iOS 26 WCN7850 Wi-Fi 驱动发现与注册使用。
+
+上述 `with_wlan=True` ADT 交接与保留的 3 MiB FD 已在 `UniXNU-zorn` `r162-wifi-ath12k` 实机验证：WCN7850 `ath12k` + `wpa_supplicant` 支持 5GHz WPA2-PSK 无弹窗连接，Safari 可在 `apple.com`（无 SSL 证书告警）与 `bilibili.com` 页面完成 HTTPS 浏览（配合内核 512 MiB WC GPU BO 池、构建期时钟初始化、60Hz 显示与看门狗自动回退 Recovery）；HTML5 视频播放仍待 Iris VideoToolbox 与硬件音频接入。
