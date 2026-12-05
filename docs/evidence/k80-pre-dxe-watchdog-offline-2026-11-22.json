@@ -1,40 +1,40 @@
 {
   "baseline": {
-    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/pre-dxe-watchdog-r2dc2xb5/original/boot.img",
+    "path": "out/zorn/pre-dxe-watchdog-r2dc2xb5/original/boot.img",
     "sha256": "77b5ff2ace62e98482a137b683666576c11488a261fc28b97d1176fd47f24650"
   },
   "candidate": {
-    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/pre-dxe-watchdog-r2dc2xb5/guarded/boot.img",
+    "path": "out/zorn/pre-dxe-watchdog-r2dc2xb5/guarded/boot.img",
     "sha256": "b394ff4fb2ba660429fc1be3cf44c3799c7a95958dbd6d3f40c2faf48c7b7960"
   },
   "same_fd": {
-    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/mailbox-fd556-gb0j2ehp/control-3wdzxcye/FV/FVMAIN_COMPACT.Fv",
+    "path": "out/zorn/mailbox-fd556-gb0j2ehp/control-3wdzxcye/FV/FVMAIN_COMPACT.Fv",
     "sha256": "1bf94507996700b508474956f5d7f96fa7df764201951b0ce8e5ce8b592a11ab"
   },
   "same_fat": {
-    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/ios26-feasibility-20261107/build/ios-26.6.2-23G90/k80-gpu-v555-ordinary-frame-scan-c4aa2b9b155044619e89b964c2e8d157/release/ios-26.6.2-23G90/zorn_ios26/payload/payload.img",
+    "path": "out/zorn/ios26-feasibility-20261107/build/ios-26.6.2-23G90/k80-gpu-v555-ordinary-frame-scan-c4aa2b9b155044619e89b964c2e8d157/release/ios-26.6.2-23G90/zorn_ios26/payload/payload.img",
     "sha256": "1f7baa3ddc3408cd0689f2fdd54f9aeb049c9a61b5afacad395fafcd13f8410a"
   },
   "shim": {
-    "path": "/Volumes/macData/projects/ios-zorn/out/zorn/pre-dxe-watchdog-r2dc2xb5/guarded/shim-scratch/shim.bin",
+    "path": "out/zorn/pre-dxe-watchdog-r2dc2xb5/guarded/shim-scratch/shim.bin",
     "sha256": "8680fa495665f32e8902aabdcf0f01ff50e11666830f756455170976b834da14"
   },
   "source": [
     {
-      "path": "/Volumes/macData/projects/ios-zorn/uefi-zorn/BootShim/BootShim.S",
+      "path": "uefi-zorn/BootShim/BootShim.S",
       "sha256": "16d44c6753084c914cf286d0e261a3153e005d31529680411d2546572b5cca0c"
     },
     {
-      "path": "/Volumes/macData/projects/ios-zorn/uefi-zorn/BootShim/ZornPreDxeWatchdog.inc",
+      "path": "uefi-zorn/BootShim/ZornPreDxeWatchdog.inc",
       "sha256": "2f0d9c530754d7367ef637568074b186030c614aeaf17ce44a846d519b88bacb"
     },
     {
-      "path": "/Volumes/macData/projects/ios-zorn/uefi-zorn/scripts/package-zorn-boot.py",
+      "path": "uefi-zorn/scripts/package-zorn-boot.py",
       "sha256": "5c0212a03c7090f2271f33ddd59be12ece63f59212a4505d85c46871c82f3dc9"
     }
   ],
   "host_test": {
-    "path": "/Volumes/macData/projects/ios-zorn/uefi-zorn/scripts/check-zorn-pre-dxe-watchdog.py",
+    "path": "uefi-zorn/scripts/check-zorn-pre-dxe-watchdog.py",
     "sha256": "16f3a681bdb9b8ddcd5e371ff261bdc5bab24fa03af3694c1d0704d70cd4576a"
   },
   "scope": "Offline. ARM64 test substitutes an in-process callback for SMC. Early secure firmware response, expiry and physical Recovery return are unverified."

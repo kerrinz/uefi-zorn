@@ -3,7 +3,7 @@
   "date": "2026-11-17",
   "scope": "Companion K80 iOS26 trial reused exact existing firmware and launcher;no new UEFI build",
   "companion_source": {
-    "path": "/Volumes/macData/projects/ios-zorn/UniXNU-zorn/docs/evidence/k80-gpu-v261-client-failure-observed-2026-11-17.json",
+    "path": "UniXNU-zorn/docs/evidence/k80-gpu-v261-client-failure-observed-2026-11-17.json",
     "sha256": "ac95285de7369e96414fc801554ed31c5b73003e8e7306dc0988458003d8a730"
   },
   "kernel_sha256": "fd74f710a949b40d1f7076e534d2836106aa140bf45e7365fecf718a9c4de90f",

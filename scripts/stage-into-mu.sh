@@ -12,10 +12,8 @@ if [ -n "${1:-}" ]; then
   mu=$1
 elif [ -f "$root/../Mu-Silicium/build_uefi.py" ]; then
   mu=$root/../Mu-Silicium
-elif [ -f /Volumes/macData/projects/Mu-Silicium/build_uefi.py ]; then
-  # Checkout used while this port was brought up. A published clone should
-  # pass the path, or keep Mu-Silicium next to this repository.
-  mu=/Volumes/macData/projects/Mu-Silicium
+elif [ -n "${MU_SILICIUM:-}" ] && [ -f "$MU_SILICIUM/build_uefi.py" ]; then
+  mu=$MU_SILICIUM
 else
   echo "usage: scripts/stage-into-mu.sh /path/to/Mu-Silicium" >&2
   exit 1
