@@ -31,7 +31,7 @@ def development_wifi_identity():
 
 def trustcache_adt(data, omit_ramdisk=False, with_trust_cache=True, packed_data=False,
                    owned_memory=None, cpu_fixups=None, wifi_identity=None, smp_preflight=0,smp_continue=False,
-                   persistent_data=False, with_wlan=False):
+                   persistent_data=False, with_wlan=False, display_gamut=None):
     """Match loader placeholders to supplied files without changing the input."""
     def parse(at, depth=0):
         if depth > 32 or at + 8 > len(data):
@@ -151,6 +151,14 @@ def trustcache_adt(data, omit_ramdisk=False, with_trust_cache=True, packed_data=
                 wprop(b"status", b"okay\0"),
                 wprop(b"local-mac-address", mac),
             ], []])
+    if display_gamut is not None:
+        product = child(root, b"product")
+        gamut_matches = [i for i, p in enumerate(product[0]) if p[0] == b"artwork-display-gamut"]
+        if len(gamut_matches) != 1:
+            raise ValueError("ADT /product missing unique artwork-display-gamut property")
+        val = display_gamut.encode("ascii") + b"\0"
+        raw = b"artwork-display-gamut".ljust(32, b"\0") + struct.pack("<I", len(val)) + val + bytes((-len(val)) & 3)
+        product[0][gamut_matches[0]] = (b"artwork-display-gamut", val, raw)
     found = [p for p in memory[0] if p[0] == b"TrustCache"]
     if not with_trust_cache:
         if found:
