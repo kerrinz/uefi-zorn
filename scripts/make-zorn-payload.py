@@ -31,7 +31,7 @@ def development_wifi_identity():
 
 def trustcache_adt(data, omit_ramdisk=False, with_trust_cache=True, packed_data=False,
                    owned_memory=None, cpu_fixups=None, wifi_identity=None, smp_preflight=0,smp_continue=False,
-                   persistent_data=False, with_wlan=False, display_gamut=None):
+                   persistent_data=False, with_wlan=False, display_gamut=None, with_audio=False):
     """Match loader placeholders to supplied files without changing the input."""
     def parse(at, depth=0):
         if depth > 32 or at + 8 > len(data):
@@ -159,6 +159,23 @@ def trustcache_adt(data, omit_ramdisk=False, with_trust_cache=True, packed_data=
         val = display_gamut.encode("ascii") + b"\0"
         raw = b"artwork-display-gamut".ljust(32, b"\0") + struct.pack("<I", len(val)) + val + bytes((-len(val)) & 3)
         product[0][gamut_matches[0]] = (b"artwork-display-gamut", val, raw)
+    if with_audio:
+        product = child(root, b"product")
+        def aprop(name, value):
+            raw = name.ljust(32, b"\0") + struct.pack("<I", len(value)) + value + bytes((-len(value)) & 3)
+            return (name, value, raw)
+        # V53AP (iPhone18,1 / 23G90) /product/audio from stock DeviceTree.v53ap.im4p.
+        # acoustic-id = 0x1f55 (8021) satisfies VirtualAudio PlatformUtilities_Aspen::IsAcousticIDHandled()
+        # without injecting /product/product-id (which causes SpringBoard crash-loop on K80).
+        if not any(any(p[0] == b"name" and p[1].rstrip(b"\0") == b"audio" for p in c[0]) for c in product[1]):
+            product[1].append([[
+                aprop(b"name", b"audio\0"),
+                aprop(b"acoustic-id", struct.pack("<I", 0x1f55)),
+                aprop(b"wireless-splitter", struct.pack("<I", 1)),
+                aprop(b"speaker-cpms-bgd_inst", bytes.fromhex("ffffffffffffffff")),
+                aprop(b"speaker-cpms-bgd_100ms", bytes.fromhex("ffffffffffffffff")),
+                aprop(b"speaker-cpms-bgd_1s", bytes.fromhex("8a0400002a230000")),
+            ], []])
     found = [p for p in memory[0] if p[0] == b"TrustCache"]
     if not with_trust_cache:
         if found:

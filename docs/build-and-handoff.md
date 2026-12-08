@@ -49,3 +49,9 @@ v572 的人工结束由 UniXNU-zorn 内核实现。启动器在 Recovery 中预�
 `scripts/make-zorn-payload.py` 的 `trustcache_adt()` 新增 `display_gamut=None` 参数：传入字符串值（如 `"sRGB"`）时，校验并替换静态 ADT `/product/artwork-display-gamut` 属性，供设备仓库打包脚本的 `--display-gamut` 选项控制前端默认色彩空间。
 
 配合上游 `AdrenoMetal` 与 `metal2vulkan` 集成（`UniXNU-zorn` `r177`、`r178`）实机验证：`artwork-display-gamut` 设为 `"sRGB"` 并清理旧 `P3` MobileGestalt 缓存后，CoreAnimation 与 WebKit 原生按 8-bit `BGRA` 分配表面，Safari 浏览 `apple.com` 与后台多任务切换保持稳定，未再触发 `com.apple.WebKit.GPU` 表面格式断言或 `BGR10XR` 拒绝问题。
+
+## 音频 ADT 选项
+
+`scripts/make-zorn-payload.py` 的 `trustcache_adt()` 新增 `with_audio=False` 开关：启用 `with_audio=True` 时，向静态 ADT `/product` 下注入与 `V53AP` 一致的 `/product/audio` 节点（`acoustic-id = 0x1f55`、`wireless-splitter = 1` 及 `speaker-cpms-bgd_*`），同时不注入 `/product/product-id`（避免 K80 上 SpringBoard 循环崩溃）。
+
+配合设备仓库 `pack-trial.py --zorn-audio-adt`、SM8650 ADSP/Glink/AudioReach 与双 CS35L43 扬声器驱动及 `ZornAudio.driver` HAL 在 `UniXNU-zorn` `r245` 实机验证：VirtualAudio 路由与控制中心音量条／物理音量键联动正常，扬声器铃声输出正常（内核与 HAL 双重硬件保护上限 `≤ 30%`）。
