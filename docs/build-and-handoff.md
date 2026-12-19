@@ -55,3 +55,24 @@ v572 的人工结束由 UniXNU-zorn 内核实现。启动器在 Recovery 中预�
 `scripts/make-zorn-payload.py` 的 `trustcache_adt()` 新增 `with_audio=False` 开关：启用 `with_audio=True` 时，向静态 ADT `/product` 下注入与 `V53AP` 一致的 `/product/audio` 节点（`acoustic-id = 0x1f55`、`wireless-splitter = 1` 及 `speaker-cpms-bgd_*`），同时不注入 `/product/product-id`（避免 K80 上 SpringBoard 循环崩溃）。
 
 配合设备仓库 `pack-trial.py --zorn-audio-adt`、SM8650 ADSP/Glink/AudioReach 与双 CS35L43 扬声器驱动及 `ZornAudio.driver` HAL 在 `UniXNU-zorn` `r245` 实机验证：VirtualAudio 路由与控制中心音量条／物理音量键联动正常，扬声器铃声输出正常（内核与 HAL 双重硬件保护上限 `≤ 30%`）。
+
+## 12 GiB 机型的可选连续内存上限
+
+默认 FD 和 8 GiB 路径保持原样。MemoryMapLib 描述早期板级保留区。
+ZornBootMemoryDxe 根据 ABL FDT 和保留区补充可用内存，ADD_LIMIT 为
+16 GiB 地址上限。XNU 的连续窗口由 DarwinBoot 另行分配。
+
+从工作区根目录准备独立源码，使用 DarwinBoot `28bf7ae`。
+
+```sh
+python3 -B uefi-zorn/scripts/stage-zorn-ram.py \
+  --source UniXNU/drivers/DarwinBoot/DarwinBootPkg --out out/zorn/ram-stage
+```
+
+在隔离的 Mu 构建中将该输出目录放在原 DarwinBoot 包根目录之前
+（PACKAGES_PATH），确认编译记录选用新 Driver/DarwinBoot.c，重建
+包含该驱动的 zorn FD，单独记录 SHA-256。23G90 持久化打包时传入
+`--ram-gib 12 --adaptive-fd FILE --adaptive-fd-sha256 HEX`。
+只有 12 GiB 请求启用回退。连续内存不足时每次减少 256 MiB，最低
+8 GiB，分配失败则停止。按实际分配长度交接 XNU，不能跨越保留区。
+仅完成源码暂存和主机模拟，尚无新 FD 或设备验证。
