@@ -52,8 +52,10 @@ if len(modules) != 1 or fd.stat().st_size != 0x300000:
 module = modules[0]
 sources = [ROOT / "uefi-zorn/Platforms/Xiaomi/zornPkg" / p for p in
            ["Drivers/ZornBootMemoryDxe/ZornBootMemoryDxe.c", "Drivers/ZornBootMemoryDxe/ZornTouchPower.h", "Drivers/ZornBootMemoryDxe/ZornBootMemoryDxe.inf", "zorn.dsc", "zorn.fdf"]]
-if module.stat().st_mtime < max(p.stat().st_mtime for p in sources) or fd.stat().st_mtime < module.stat().st_mtime:
+memory_map = ROOT / "uefi-zorn/Platforms/Xiaomi/zornPkg/Library/MemoryMapLib/MemoryMapLib.c"
+if module.stat().st_mtime < max(p.stat().st_mtime for p in sources) or fd.stat().st_mtime < max(module.stat().st_mtime, memory_map.stat().st_mtime):
     raise SystemExit("Firmware outputs predate sources; rebuild first")
+sources.append(memory_map)
 pe = module.read_bytes()
 peoff = int.from_bytes(pe[0x3c:0x40], "little")
 if pe[:2] != b"MZ" or pe[peoff:peoff + 4] != b"PE\0\0" or int.from_bytes(pe[peoff + 4:peoff + 6], "little") != 0xaa64:

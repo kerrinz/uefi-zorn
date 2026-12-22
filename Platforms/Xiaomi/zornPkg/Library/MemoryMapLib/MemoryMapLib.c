@@ -34,7 +34,19 @@ gMemoryDescriptor[] = {
   {"FV_Region",           0xA7AD9000, 0x00400000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
   {"UEFI_RESV",           0xA7ED9000, 0x00127000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
   {"Kernel",              0xA8000000, 0x10000000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
-  {"DXE_Heap",            0xB8000000, 0x1BA00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+#if defined(ZORN_RMTFS_WINDOW) && ZORN_RMTFS_WINDOW
+  // pineapple.dtsi requests 4 MiB of dynamic memory for MPSS RMTFS.
+  // Keep 32-bit sector-vector addresses outside both allocators. Reserving
+  // the window here does not change VM permissions or start a service.
+  {"DXE_Heap",            0xB8000000, 0x1B5F0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+  // One contiguous reservation including the final 64 KiB PAS slot.
+  {"MPSS_Reserved",       0xD35F0000, 0x00410000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+#else
+  {"DXE_Heap",            0xB8000000, 0x1B9F0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+  // Last 64 KiB of the former DXE heap. XNU DRAM starts above 4 GiB.
+  // Keep the MPSS PAS metadata out of DXE allocations and the XNU allocator.
+  {"MPSS_Metadata",       0xD39F0000, 0x00010000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+#endif
   // giulia places this at 0xD5100000. Xiaomi SM8650 pineapple-sde-display.dtsi
   // labels cont_splash_region at 0xFC400000 / 0x02B00000. SimpleFb draws there.
   {"Display_Reserved",    0xFC400000, 0x02B00000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN},

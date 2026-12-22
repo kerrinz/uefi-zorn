@@ -110,6 +110,15 @@ typedef struct {
   UINT64  End;       // exclusive
 } RANGE;
 
+// Xiaomi pineapple.dtsi mpss_dsm_mem_reg. Keep these no-map windows out of
+// GCD hole promotion even if the bootloader omits a reserved-memory node.
+// The image and DTB are separately covered by MemoryMapLib PIL_Reserved.
+STATIC CONST RANGE  mMpssNoMap[] = {
+  { 0x84800000ULL, 0x84A00000ULL }, // qlink_logging_mem
+  { 0x86B00000ULL, 0x8B400000ULL }, // mpss_dsm_mem
+  { 0x8B400000ULL, 0x8BC00000ULL }  // mpss_dsm_mem_2
+};
+
 STATIC
 UINT64
 ReadCells (
@@ -352,6 +361,10 @@ AddMemory (
   for (Index = 0; (Index < HoleCount) && (Added < ADD_LIMIT); Index++) {
     Pieces[0]  = Holes[Index];
     PieceCount = 1;
+    for (Other = 0; Other < ARRAY_SIZE (mMpssNoMap); Other++) {
+      PieceCount = Subtract (Pieces, PieceCount, mMpssNoMap[Other]);
+    }
+
     for (Other = 0; Other < ReservedCount; Other++) {
       PieceCount = Subtract (Pieces, PieceCount, ReservedRanges[Other]);
     }

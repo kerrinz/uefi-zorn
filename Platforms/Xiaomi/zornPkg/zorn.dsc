@@ -38,6 +38,11 @@
 
 !include LanaiPkg/LanaiPkg.dsc.inc
 
+!if $(ZORN_RMTFS_WINDOW) == 1
+[BuildOptions]
+  *_CLANGPDB_AARCH64_CC_FLAGS = -DZORN_RMTFS_WINDOW=1
+!endif
+
 [PcdsFixedAtBuild]
   #
   # DDR Memory
