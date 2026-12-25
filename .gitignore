@@ -1,25 +1,46 @@
-__pycache__
+# Build outputs and caches
+/build/
+/Build/
+/Conf/
+/out/
+/.cache/
+/.local*/
+__pycache__/
 *.pyc
+*.log
+*.dSYM/
 .vscode
 .idea
 .DS_Store
-Build
-Conf
 
+# Generated payloads, firmware images, keys, and proprietary binaries stay outside this repo.
 bootpayload.bin
 BootShim.bin
 BootShim.elf
-
 Mu-*.*
 *:Zone.Identifier
-
-# Generated payloads and proprietary firmware inputs stay outside this repo.
-/out/
 *.img
+*.simg
 *.ipsw
 *.dmg
 *.im4p
+*.dbr
 *.macho
 *.fd
+*.dtb
+*.efi
 *.o
+*.cpo
 *.a
+*.dylib
+*.bin
+*.elf
+*.mbn
+*.bbfw
+*.fw
+*.pem
+*.key
+*.raw
+.env
+local.toml
+unixnu.local.toml
